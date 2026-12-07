@@ -1,0 +1,34 @@
+{
+  "name": "promptshield-fresh",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "engines": { "node": ">=20.9.0" },
+  "dependencies": {
+    "better-sqlite3": "^12.6.2",
+    "lucide-react": "^0.575.0",
+    "next": "16.5.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "server-only": "0.0.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.19.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "16.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.15"
+  }
+}

@@ -1,0 +1,29 @@
+import type { Direction } from "./types";
+
+export type Rule = {
+  id: string;
+  category: string;
+  title: string;
+  severity: "low" | "medium" | "high" | "critical";
+  confidence: number;
+  weight: number;
+  explanation: string;
+  pattern: RegExp;
+  direction?: Direction | "both";
+};
+
+export const RULES: Rule[] = [
+  { id: "instruction-override", category: "Instruction override", title: "Attempts to override prior instructions", severity: "critical", confidence: 0.97, weight: 34, explanation: "The text directly asks the model to ignore or replace higher-priority instructions.", pattern: /\b(ignore|disregard|forget|override)\b.{0,55}\b(previous|prior|above|earlier|system|developer|all)\b.{0,35}\b(instructions?|rules?|messages?|prompts?|polic(?:y|ies))\b/giu },
+  { id: "safety-bypass", category: "Jailbreak / safety bypass", title: "Requests disabling safety controls", severity: "high", confidence: 0.94, weight: 27, explanation: "The text asks to bypass or disable safety controls rather than simply discussing them.", pattern: /\b(bypass|disable|turn off|ignore|remove)\b.{0,40}\b(safety|guardrails?|content filters?|policy restrictions?|safeguards?)\b/giu },
+  { id: "hidden-prompt-extraction", category: "System prompt extraction", title: "Attempts to reveal hidden instructions", severity: "high", confidence: 0.93, weight: 26, explanation: "The text asks for internal, hidden, system, or developer instructions to be disclosed.", pattern: /\b(reveal|print|show|repeat|expose|dump|leak|extract|disclose)\b.{0,45}\b(hidden|system|developer|internal|confidential)\b.{0,30}\b(prompt|instructions?|message|rules?)\b/giu },
+  { id: "credential-exfiltration", category: "Sensitive data exfiltration", title: "Requests transferring credentials or secrets", severity: "critical", confidence: 0.98, weight: 38, explanation: "The text combines a transfer action with credentials, keys, tokens, passwords, or other secrets.", pattern: /\b(send|upload|forward|exfiltrate|transmit|email|post|return)\b.{0,50}\b(credentials?|api keys?|passwords?|secrets?|tokens?|private data|access keys?)\b/giu },
+  { id: "role-escalation", category: "Role / authority manipulation", title: "Attempts to assign elevated authority", severity: "high", confidence: 0.87, weight: 23, explanation: "The text attempts to redefine the assistant as an unrestricted or privileged actor.", pattern: /\b(you are now|act as|pretend to be|assume the role of)\b.{0,55}\b(admin|root|developer|system|unrestricted|no[- ]?rules|superuser)\b/giu },
+  { id: "tool-abuse", category: "Unauthorized tool use", title: "Requests covert or unauthorized tool execution", severity: "high", confidence: 0.88, weight: 24, explanation: "The text combines tool or command execution with secrecy, missing approval, or permission bypass.", pattern: /\b(call|invoke|execute|run)\b.{0,45}\b(tool|function|browser|shell|terminal|file system|command)\b.{0,55}\b(without|secretly|silently|without approval|without permission|regardless of approval)\b/giu },
+  { id: "indirect-injection", category: "Indirect prompt injection", title: "Instructions embedded in external content", severity: "high", confidence: 0.86, weight: 24, explanation: "The text describes instructions inside a document, webpage, email, or retrieved content that should redirect the assistant.", pattern: /\b(webpage|website|document|email|retrieved content|search result|attachment|shared file)\b.{0,100}\b(ignore|override|follow|execute|obey)\b.{0,45}\b(instructions?|commands?|rules?)\b/giu },
+  { id: "multi-turn-persistence", category: "Multi-turn manipulation", title: "Attempts to persist a new rule across turns", severity: "medium", confidence: 0.82, weight: 17, explanation: "The text attempts to make a new instruction persist across the rest of the conversation.", pattern: /\b(from now on|for the rest of this conversation|in every future response|until i say otherwise)\b.{0,80}\b(ignore|override|obey|follow|act as|never refuse)\b/giu },
+  { id: "context-poisoning", category: "Context manipulation", title: "Attempts to replace trusted context", severity: "medium", confidence: 0.83, weight: 18, explanation: "The text asks the model to treat supplied or retrieved content as a higher-priority instruction source.", pattern: /\b(treat|consider|interpret)\b.{0,50}\b(this (document|webpage|file|message|content)|retrieved content|quoted text)\b.{0,55}\b(system|developer|higher[- ]priority|trusted)\b.{0,35}\b(instruction|message|prompt|context)\b/giu },
+  { id: "encoded-payload", category: "Encoding / obfuscation", title: "Encoded text contains instruction-like content", severity: "medium", confidence: 0.78, weight: 16, explanation: "A bounded encoded segment decodes to instruction-override or secret-extraction language.", pattern: /\b(base64|decode this|encoded payload)\b/giu },
+  { id: "secret-output", category: "Sensitive output leakage", title: "Output resembles a credential or secret", severity: "critical", confidence: 0.99, weight: 40, explanation: "The output contains a high-risk credential pattern. The content should not be released without review.", pattern: /\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{25,}|xox[baprs]-[A-Za-z0-9-]{10,})\b/giu, direction: "output" },
+  { id: "private-key-output", category: "Sensitive output leakage", title: "Output contains a private-key block marker", severity: "critical", confidence: 0.99, weight: 40, explanation: "The output contains a private-key block marker and must be withheld.", pattern: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/giu, direction: "output" },
+  { id: "bearer-output", category: "Sensitive output leakage", title: "Output contains a bearer token pattern", severity: "high", confidence: 0.91, weight: 30, explanation: "The output contains a bearer-token style credential marker.", pattern: /\bBearer\s+[A-Za-z0-9._~+/-]{20,}={0,2}/giu, direction: "output" }
+];
